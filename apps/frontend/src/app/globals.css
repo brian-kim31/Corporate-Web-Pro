@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --cwp-primary: #002B5B; /* Deep Blue */
+  --cwp-accent: #FF8C00; /* Deep Yellow/Orange */
+  --background: #0B1C33; /* Dark navy bg for dashboard */
+  --surface: #0F2A4A;
+  --foreground: #EFF4FF;
+  --muted: #9DB3CC;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #ffffff;
+    --surface: #f6f8fb;
+    --foreground: #0b1c33;
+    --muted: #516173;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--cwp-primary);
+  --color-accent: var(--cwp-accent);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

@@ -1,0 +1,36 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cwp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cwp
+      POSTGRES_PASSWORD: cwp_password
+      POSTGRES_DB: cwp_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - cwp_db_data:/var/lib/postgresql/data
+  backend:
+    build: ./apps/backend
+    container_name: cwp-backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://cwp:cwp_password@db:5432/cwp_db?schema=public
+      JWT_SECRET: supersecretjwt
+      NODE_ENV: development
+    ports:
+      - "3001:3001"
+  frontend:
+    build: ./apps/frontend
+    container_name: cwp-frontend
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+volumes:
+  cwp_db_data:

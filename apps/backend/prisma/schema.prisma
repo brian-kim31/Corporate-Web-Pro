@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  CLIENT_ADMIN
+  CLIENT_USER
+}
+
+enum IntegrationType {
+  GOOGLE_ADS
+  GOOGLE_SEARCH_CONSOLE
+  GOOGLE_ANALYTICS
+  FACEBOOK
+  INSTAGRAM
+  LINKEDIN
+  TWITTER
+  TIKTOK
+  GMB
+}
+
+enum ReportFrequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  name          String?
+  passwordHash  String
+  memberships   Membership[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Client {
+  id            String               @id @default(uuid())
+  name          String
+  emailDomain   String?
+  memberships   Membership[]
+  integrations  IntegrationAccount[]
+  reports       Report[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model Membership {
+  id        String  @id @default(uuid())
+  userId    String
+  clientId  String
+  role      Role
+
+  user   User   @relation(fields: [userId], references: [id])
+  client Client @relation(fields: [clientId], references: [id])
+
+  @@unique([userId, clientId])
+  @@index([clientId])
+}
+
+model IntegrationAccount {
+  id           String           @id @default(uuid())
+  clientId     String
+  type         IntegrationType
+  accessToken  String
+  refreshToken String?
+  accountId    String
+  accountName  String?
+  expiresAt    DateTime?
+  scopes       String[]         // Array of granted permissions
+  status       IntegrationStatus @default(ACTIVE)
+  lastSyncAt   DateTime?
+  connectedAt  DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  metadata     Json?            // Flexible metadata storage
+
+  client Client @relation(fields: [clientId], references: [id])
+
+  @@unique([clientId, type])
+  @@index([clientId, type])
+  @@index([status])
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+  ERROR
+}
+
+model Report {
+  id           String           @id @default(uuid())
+  clientId     String
+  periodStart  DateTime
+  periodEnd    DateTime
+  frequency    ReportFrequency
+  storagePath  String?
+  createdAt    DateTime         @default(now())
+
+  client Client @relation(fields: [clientId], references: [id])
+
+  @@index([clientId, periodStart, periodEnd])
+}
