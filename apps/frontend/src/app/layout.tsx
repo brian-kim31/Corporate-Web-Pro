@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { DashboardNav } from "@/components/DashboardNav";
 import { DashboardHeader } from "@/components/DashboardHeader";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-geist-sans" });
 
@@ -24,6 +25,7 @@ export default function RootLayout({
           <DashboardHeader />
           <main className="[grid-area:main] p-6 overflow-auto">{children}</main>
         </div>
+        <Analytics />
       </body>
     </html>
   );
